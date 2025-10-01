@@ -1,0 +1,550 @@
+{% extends 'prediction/base.html' %} {% load static %} {% block title %}Air
+Quality Prediction Dashboard{% endblock %} {% block content %}
+<main>
+  <div class="left-column">
+    <section id="dashboard" class="fade-in glass-card">
+      <h2>Air Quality Dashboard</h2>
+      <div class="dashboard-cards">
+        <div class="card" id="currentAQI">Current AQI: Loading...</div>
+        <div class="card" id="forecast">Forecast: Loading...</div>
+        <div class="card" id="healthAdvice">Health Advice: Loading...</div>
+      </div>
+      <div class="filters">
+        <select id="siteSelect">
+          <option value="1">Site 1</option>
+          <option value="2">Site 2</option>
+          <option value="3">Site 3</option>
+          <option value="4">Site 4</option>
+          <option value="5">Site 5</option>
+          <option value="6">Site 6</option>
+          <option value="7">Site 7</option>
+        </select>
+        <button id="predictBtn">Predict AQI</button>
+        <select id="timeFilter">
+          <option value="hourly">Hourly</option>
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+        </select>
+        <select id="metricFilter">
+          <option value="aqi">AQI</option>
+        </select>
+      </div>
+      <div class="chart-container">
+        <canvas id="aqiChart"></canvas>
+      </div>
+      <div class="more-info glass-card">
+        <h3>More Information</h3>
+        <p>
+          Air Quality Index (AQI) is a measure of how air pollution affects
+          health. Higher values indicate worse air quality.
+        </p>
+        <ul style="list-style: none; padding: 0; margin: 0; font-family: 'Segoe UI', sans-serif; max-width: 400px;">
+  <li style="display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+    <span style="width: 14px; height: 14px; border-radius: 50%; background:#4CAF50; display: inline-block; margin-right: 12px;"></span>
+    <span style="font-weight: 600; color:#333;">0–50:</span> 
+    <span style="margin-left: 6px; color:#555;">Good</span>
+  </li>
+
+  <li style="display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+    <span style="width: 14px; height: 14px; border-radius: 50%; background:#FFEB3B; display: inline-block; margin-right: 12px;"></span>
+    <span style="font-weight: 600; color:#333;">51–100:</span> 
+    <span style="margin-left: 6px; color:#555;">Moderate</span>
+  </li>
+
+  <li style="display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+    <span style="width: 14px; height: 14px; border-radius: 50%; background:#FF9800; display: inline-block; margin-right: 12px;"></span>
+    <span style="font-weight: 600; color:#333;">101–150:</span> 
+    <span style="margin-left: 6px; color:#555;">Unhealthy for Sensitive Groups</span>
+  </li>
+
+  <li style="display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+    <span style="width: 14px; height: 14px; border-radius: 50%; background:#F44336; display: inline-block; margin-right: 12px;"></span>
+    <span style="font-weight: 600; color:#333;">151–200:</span> 
+    <span style="margin-left: 6px; color:#555;">Unhealthy</span>
+  </li>
+
+  <li style="display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
+    <span style="width: 14px; height: 14px; border-radius: 50%; background:#9C27B0; display: inline-block; margin-right: 12px;"></span>
+    <span style="font-weight: 600; color:#333;">201–300:</span> 
+    <span style="margin-left: 6px; color:#555;">Very Unhealthy</span>
+  </li>
+
+  <li style="display: flex; align-items: center; padding: 8px 0;">
+    <span style="width: 14px; height: 14px; border-radius: 50%; background:#795548; display: inline-block; margin-right: 12px;"></span>
+    <span style="font-weight: 600; color:#333;">301+:</span> 
+    <span style="margin-left: 6px; color:#555;">Hazardous</span>
+  </li>
+</ul>
+
+      </div>
+    </section>
+  </div>
+  <div class="right-column">
+    <section id="weather" class="fade-in glass-card">
+      <h2>Weather Forecast</h2>
+      <div class="weather-section" id="weather-section-input">
+        <input type="text" id="cityInput" placeholder="Enter city name" />
+        <button id="fetchWeatherBtn">Get Weather</button>
+      </div>
+      <div
+        class="weather-section"
+        id="currentWeatherSection"
+        style="display: none"
+      >
+        <h3>Current Weather</h3>
+        <div id="currentWeather"></div>
+      </div>
+      <div class="weather-section" id="forecastSection" style="display: none">
+        <h3>5-Day Forecast</h3>
+        <canvas id="forecastChart"></canvas>
+      </div>
+    </section>
+    <section id="contact" class="fade-in glass-card">
+      <h2>Contact Us</h2>
+      <form
+        id="contactForm"
+        data-endpoint="http://localhost:5000/api/send-email"
+        method="post"
+      >
+        <input type="text" name="name" placeholder="Name" required />
+        <input type="email" name="email" placeholder="Email" required />
+        <textarea name="message" placeholder="Message" required></textarea>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<div class="floating-chat" id="floatingChat">
+  <span>AI</span>
+</div>
+
+<div class="chat-popup" id="chatPopup">
+  <div class="chat-header">
+    <h3>AI Assistant</h3>
+    <button id="closeChat">&times;</button>
+  </div>
+  <div id="chatLog"></div>
+  <div class="chat-input-container">
+    <input type="text" id="chatInput" placeholder="Ask me anything..." />
+    <button id="sendBtn">➤</button>
+  </div>
+</div>
+{% endblock %} {% block extra_style %}
+<style>
+  /* Main layout for two columns */
+  main {
+    display: flex;
+    gap: 2rem;
+    padding: 1rem;
+    max-width: 1200px;
+    margin: 14vh auto 0;
+  }
+
+  .left-column {
+    flex: 0 0 70%;
+  }
+  .right-column {
+    flex: 0 0 30%;
+  }
+
+  /* Styles specific to index.html content (Floating Chat and product grid) */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  .product-card {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+
+  .product-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .product-card img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+  }
+
+  .product-card button {
+    padding: 0.5rem 1rem;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 0.5rem;
+  }
+
+  /* Chat styles from the original index.html */
+  .floating-chat {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: url("https://picsum.photos/60/60?random=2") no-repeat center
+      center;
+    background-size: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s;
+    z-index: 1000;
+  }
+
+  .floating-chat:hover {
+    transform: scale(1.1);
+  }
+
+  .floating-chat span {
+    color: white;
+    font-weight: bold;
+    font-size: 18px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  }
+
+  .chat-popup {
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 300px;
+    height: 400px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    display: none;
+    flex-direction: column;
+    z-index: 1001;
+    transform: scale(0.8) translateY(20px);
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .chat-popup.show {
+    display: flex;
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+
+  .chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: #667eea;
+    color: white;
+    border-radius: 10px 10px 0 0;
+  }
+
+  .chat-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  #closeChat {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  #chatLog {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    background: #f8f9fa;
+  }
+
+  .chat-input-container {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem;
+    background: white;
+  }
+
+  #chatInput {
+    padding: 0.75rem;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    flex: 1;
+  }
+
+  #sendBtn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 1rem;
+    margin-left: 0.5rem;
+    transition: background 0.3s;
+  }
+
+  #sendBtn:hover {
+    background: #5a67d8;
+  }
+
+  .message {
+    margin-bottom: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 10px;
+    max-width: 80%;
+    word-wrap: break-word;
+  }
+
+  .user-message {
+    background: #667eea;
+    color: white;
+    align-self: flex-end;
+    margin-left: auto;
+  }
+
+  .bot-message {
+    background: #f1f1f1;
+    color: #333;
+    align-self: flex-start;
+  }
+
+  /* Weather section styles */
+  .weather-section {
+    margin-bottom: 2rem;
+  }
+  .weather-section h3 {
+    margin-bottom: 0.5rem;
+    color: #667eea;
+  }
+  #currentWeather {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+  #forecastChart {
+    width: 100%;
+    height: 300px;
+  }
+
+  #weather-section-input {
+    display: flex;
+    align-items: center;
+    border: 0.7px solid #e5e4e4;
+    border-radius: 8px;
+    height: 35px;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  #cityInput {
+    padding: 0.5rem;
+    font-size: 0.8rem;
+    border: none;
+    outline: none;
+  }
+  #fetchWeatherBtn {
+    padding: 0.5rem;
+    font-size: 10px;
+    background: #667eea;
+    color: white;
+    border: none;
+    cursor: pointer;
+    height: 35px ;
+  }
+  #fetchWeatherBtn:hover {
+    background: #556cd6;
+  }
+</style>
+{% endblock %} {% block extra_script %}
+<script>
+  // Initialize AQI Chart with sample data
+  const aqiChartCtx = document.getElementById("aqiChart").getContext("2d");
+  const aqiChart = new Chart(aqiChartCtx, {
+    type: "line",
+    data: {
+      labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+      datasets: [
+        {
+          label: "AQI",
+          data: [12, 19, 3, 5, 2, 3],
+          borderColor: "#667eea",
+          backgroundColor: "rgba(102, 126, 234, 0.2)",
+          fill: true,
+          tension: 0.3,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {
+          beginAtZero: true,
+        },
+      },
+    },
+  });
+
+  // Prediction functionality
+  const predictBtn = document.getElementById("predictBtn");
+  const siteSelect = document.getElementById("siteSelect");
+  const currentAQIDiv = document.getElementById("currentAQI");
+  const forecastDiv = document.getElementById("forecast");
+  const healthAdviceDiv = document.getElementById("healthAdvice");
+
+  predictBtn.addEventListener("click", async () => {
+    const site_id = siteSelect.value;
+    try {
+      const response = await fetch("/predict/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: `site_id=${site_id}`,
+      });
+      if (!response.ok) throw new Error("Prediction failed");
+      const data = await response.json();
+      const currentAQI = data.AQI[0];
+      const avgAQI = data.AQI.reduce((a, b) => a + b, 0) / data.AQI.length;
+      currentAQIDiv.textContent = `Current AQI: ${currentAQI.toFixed(2)}`;
+      forecastDiv.textContent = `Forecast: ${avgAQI.toFixed(2)}`;
+      let advice = "Good";
+      if (currentAQI > 50) advice = "Moderate";
+      if (currentAQI > 100) advice = "Unhealthy for Sensitive Groups";
+      if (currentAQI > 150) advice = "Unhealthy";
+      if (currentAQI > 200) advice = "Very Unhealthy";
+      if (currentAQI > 300) advice = "Hazardous";
+      healthAdviceDiv.textContent = `Health Advice: ${advice}`;
+      // Update chart
+      const labels = data.AQI.map((_, i) => `Hour ${i + 1}`);
+      aqiChart.data.labels = labels;
+      aqiChart.data.datasets[0].data = data.AQI;
+      aqiChart.update();
+    } catch (error) {
+      alert("Error: " + error.message);
+    }
+  });
+
+  // Weather data fetching
+  const apiKey = "c4032c44fc904ec82de850f713e01879"; // Replace with your OpenWeather API key
+  const fetchWeatherBtn = document.getElementById("fetchWeatherBtn");
+  const cityInput = document.getElementById("cityInput");
+  const currentWeatherDiv = document.getElementById("currentWeather");
+  const currentWeatherSection = document.getElementById(
+    "currentWeatherSection"
+  );
+  const forecastSection = document.getElementById("forecastSection");
+  const forecastChartCtx = document
+    .getElementById("forecastChart")
+    .getContext("2d");
+  let forecastChart;
+
+  fetchWeatherBtn.addEventListener("click", () => {
+    const city = cityInput.value.trim();
+    if (!city) {
+      alert("Please enter a city name");
+      return;
+    }
+    getWeather(city);
+  });
+
+  async function getWeather(city) {
+    try {
+      // Fetch current weather
+      const currentRes = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(
+          city
+        )}&units=metric&appid=${apiKey}`
+      );
+      if (!currentRes.ok) throw new Error("City not found");
+      const currentData = await currentRes.json();
+
+      // Display current weather
+      currentWeatherDiv.innerHTML = `
+        <p><strong>City:</strong> ${currentData.name}</p>
+        <p><strong>Temperature:</strong> ${currentData.main.feels_like} °C</p>
+        <p><strong>Weather:</strong> ${currentData.weather[0].description}</p>
+        <p><strong>Humidity:</strong> ${currentData.main.humidity}%</p>
+        <p><strong>Wind Speed:</strong> ${currentData.wind.speed} m/s</p>
+      `;
+      currentWeatherSection.style.display = "block";
+
+      // Fetch 5-day forecast
+      const forecastRes = await fetch(
+        `https://api.openweathermap.org/data/2.5/forecast?q=${encodeURIComponent(
+          city
+        )}&units=metric&appid=${apiKey}`
+      );
+      if (!forecastRes.ok) throw new Error("Forecast not found");
+      const forecastData = await forecastRes.json();
+
+      // Process forecast data: group by day, average temp
+      const dailyData = {};
+      forecastData.list.forEach((item) => {
+        const date = item.dt_txt.split(" ")[0];
+        if (!dailyData[date]) {
+          dailyData[date] = { temps: [], weather: [] };
+        }
+        dailyData[date].temps.push(item.main.temp);
+        dailyData[date].weather.push(item.weather[0].description);
+      });
+
+      const labels = Object.keys(dailyData).slice(0, 5);
+      const temps = labels.map((date) => {
+        const tempsArr = dailyData[date].temps;
+        return (tempsArr.reduce((a, b) => a + b, 0) / tempsArr.length).toFixed(
+          2
+        );
+      });
+
+      // Destroy previous chart if exists
+      if (forecastChart) {
+        forecastChart.destroy();
+      }
+
+      forecastChart = new Chart(forecastChartCtx, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: "Avg Temperature (°C)",
+              data: temps,
+              borderColor: "#667eea",
+              backgroundColor: "rgba(102, 126, 234, 0.2)",
+              fill: true,
+              tension: 0.3,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: false,
+            },
+          },
+        },
+      });
+
+      forecastSection.style.display = "block";
+    } catch (error) {
+      alert("Error fetching weather data: " + error.message);
+      currentWeatherSection.style.display = "none";
+      forecastSection.style.display = "none";
+    }
+  }
+</script>
+{% endblock %}

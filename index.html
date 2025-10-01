@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <header>
+      <div style="display: flex;align-items: center; column-gap: 20px;">
+        <div class="logo">
+        <img src="https://picsum.photos/50/50?random=profile" alt="Logo" />
+        <h1>Smart Dashboard</h1>
+      </div>
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      </div>
+      <input type="text" id="searchBar" placeholder="Search locations..." />
+      <div id="searchSuggestions" class="search-suggestions"></div>
+    </header>
+
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="nav-icon">🏠</div>
+        <h3>Navigation</h3>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#weather">Weather</a></li>
+          <li><a href="#airQuality">Air Quality</a></li>
+          <li><a href="#products">Products</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <img
+            src="https://picsum.photos/40/40?random=1"
+            alt="User"
+            class="user-avatar"
+          />
+          <div class="user-details">
+            <p class="user-name">John Doe</p>
+            <p class="user-role">Admin</p>
+          </div>
+          <div class="three-dots" id="threeDots">⋮</div>
+        </div>
+        <div class="popup-menu" id="popupMenu">
+          <a href="#profile">Profile</a>
+          <a href="#logout">Logout</a>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section id="dashboard" class="fade-in">
+        <h2>Air Quality Dashboard</h2>
+        <div class="filters">
+          <select id="timeFilter">
+            <option value="hourly">Hourly</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+          </select>
+          <select id="metricFilter">
+            <option value="aqi">AQI</option>
+            <option value="pm25">PM2.5</option>
+            <option value="pm10">PM10</option>
+          </select>
+        </div>
+        <div class="chart-container">
+          <canvas id="aqiChart"></canvas>
+        </div>
+        <div class="dashboard-cards">
+          <div class="card" id="currentAQI">Current AQI: Loading...</div>
+          <div class="card" id="forecast">Forecast: Loading...</div>
+          <div class="card" id="healthAdvice">Health Advice: Loading...</div>
+        </div>
+        <div class="more-info">
+          <h3>More Information</h3>
+          <p>
+            Air Quality Index (AQI) is a measure of how air pollution affects
+            health. Higher values indicate worse air quality.
+          </p>
+          <ul>
+            <li>0-50: Good</li>
+            <li>51-100: Moderate</li>
+            <li>101-150: Unhealthy for Sensitive Groups</li>
+            <li>151-200: Unhealthy</li>
+            <li>201-300: Very Unhealthy</li>
+            <li>301+: Hazardous</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="weather" class="fade-in">
+        <h2>Weather Forecast</h2>
+        <div id="weatherInfo">Loading weather...</div>
+      </section>
+
+      <section id="airQuality" class="fade-in">
+        <h2>Air Quality Tips</h2>
+        <div class="tips-container">
+          <div class="tip" onclick="toggleTip(this)">
+            <h3>Stay Indoors During High Pollution</h3>
+            <p>Details: Avoid outdoor activities when AQI is high.</p>
+          </div>
+          <div class="tip" onclick="toggleTip(this)">
+            <h3>Use Air Purifiers</h3>
+            <p>Details: Install HEPA filters for better indoor air.</p>
+          </div>
+          <div class="tip" onclick="toggleTip(this)">
+            <h3>Wear Masks</h3>
+            <p>Details: N95 masks are effective against pollutants.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="products" class="fade-in">
+        <h2>Helpful Products</h2>
+        <div class="products-grid">
+          <div class="product-card" onclick="viewProduct('Air Purifier')">
+            <img src="https://picsum.photos/200/150?random=air" alt="Air Purifier" />
+            <h3>Air Purifier</h3>
+            <p>Improve indoor air quality.</p>
+            <button>Learn More</button>
+          </div>
+          <div class="product-card" onclick="viewProduct('Smart Thermostat')">
+            <img src="https://picsum.photos/200/150?random=thermostat" alt="Smart Thermostat" />
+            <h3>Smart Thermostat</h3>
+            <p>Control temperature efficiently.</p>
+            <button>Learn More</button>
+          </div>
+          <div class="product-card" onclick="viewProduct('Weather Station')">
+            <img src="https://picsum.photos/200/150?random=weather" alt="Weather Station" />
+            <h3>Weather Station</h3>
+            <p>Monitor local weather conditions.</p>
+            <button>Learn More</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="fade-in">
+        <h2>Contact Us</h2>
+        <form id="contactForm" data-endpoint="http://localhost:5000/api/send-email" method="post">
+          <input type="text" name="name" placeholder="Name" required>
+          <input type="email" name="email" placeholder="Email" required>
+          <textarea name="message" placeholder="Message" required></textarea>
+          <button type="submit">Send</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Floating Chat Button -->
+    <div class="floating-chat" id="floatingChat">
+      <span>AI</span>
+    </div>
+
+    <!-- Chat Popup -->
+    <div class="chat-popup" id="chatPopup">
+      <div class="chat-header">
+        <h3>AI Assistant</h3>
+        <button id="closeChat">&times;</button>
+      </div>
+      <div id="chatLog"></div>
+      <div class="chat-input-container">
+        <input type="text" id="chatInput" placeholder="Ask me anything..." />
+        <button id="sendBtn">➤</button>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-content">
+        <p>&copy; 2025 Smart India Hackathon</p>
+        <div class="social-links">
+          <a href="#" class="social-link">Facebook</a>
+          <a href="#" class="social-link">Twitte r</a>
+          <a href="#" class="social-link">LinkedIn</a>
+        </div>
+        <div class="footer-links">
+          <a href="#privacy">Privacy Policy</a>
+          <a href="#terms">Terms of Service</a>
+          <a href="#contact">Contact Us</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
